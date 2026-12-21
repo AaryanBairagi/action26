@@ -2,9 +2,13 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-COPY app.py /app/
+# 1. Install dependencies first (Docker caches this layer)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN pip install --no-cache-dir flask==3.1.3
+# 2. Copy the app, the model and the HTML template
+COPY app.py model.pkl ./
+COPY templates/ ./templates/
 
 EXPOSE 8100
 
