@@ -1,15 +1,17 @@
-FROM python:3.12-slim
+# Dockerfile - serves the model that train.py just created
+# (GitHub Actions runs train.py BEFORE docker build, so model.pkl already exists)
+
+FROM python:3.11-slim
 
 WORKDIR /app
 
-# 1. Install dependencies first (Docker caches this layer)
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 2. Copy the app, the model and the HTML template
-COPY app.py model.pkl ./
-COPY templates/ ./templates/
+COPY app.py .
+COPY templates/ templates/
+COPY model.pkl .
 
-EXPOSE 8100
+EXPOSE 5001
 
 CMD ["python", "app.py"]

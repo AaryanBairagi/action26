@@ -1,3 +1,7 @@
+# app.py
+# Flask API: loads model.pkl ONCE at startup and serves predictions.
+# No training happens here.
+
 from flask import Flask, request, jsonify, render_template
 import joblib
 import pandas as pd
@@ -7,22 +11,25 @@ app = Flask(__name__)
 model = joblib.load("model.pkl")
 print("Model loaded from model.pkl")
 
-FEATURES = ["area", "bedrooms", "bathrooms", "age"]
+FEATURES = ["area", "bedrooms", "bathrooms", "age"]   # must match train.py
 
 
-# Home page -> shows templates/index.html
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
-# Prediction endpoint -> the page sends JSON here
+# Simple check used by the GitHub Actions smoke test
+@app.route("/health")
+def health():
+    return jsonify({"status": "ok"})
+
+
 @app.route("/predict", methods=["POST"])
 def predict():
-    data = request.get_json()  # e.g. {"area": 1200, "bedrooms": 2, "bathrooms": 2, "age": 5}
+    data = request.get_json(silent=True) or {}
 
     try:
-        # Put the values in a 1-row table with the SAME column names used in training
         row = pd.DataFrame([[float(data[f]) for f in FEATURES]], columns=FEATURES)
     except (KeyError, ValueError, TypeError):
         return jsonify({"error": "Please send numbers for: " + ", ".join(FEATURES)}), 400
@@ -32,4 +39,5 @@ def predict():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8100, debug=True)
+    # Port 5001 because macOS uses 5000 for AirPlay
+    app.run(host="0.0.0.0", port=5001)

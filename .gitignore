@@ -1,0 +1,6 @@
+# model.pkl is created by GitHub Actions on every push - don't commit it
+model.pkl
+metrics.json
+__pycache__/
+venv/
+.venv/

@@ -39,20 +39,40 @@
         age: document.getElementById("age").value
       };
 
-      // 2. Send them to the Flask API
-      const response = await fetch("/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
+      const box = document.getElementById("result");
+      box.innerText = "Predicting...";
 
-      // 3. Show the answer
-      const result = await response.json();
-      if (result.error) {
-        document.getElementById("result").innerText = result.error;
-      } else {
-        document.getElementById("result").innerText =
-          "Predicted Price: ₹ " + result.predicted_price.toLocaleString("en-IN");
+      try {
+        // 2. Send them to the Flask API
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        // Server answered but with an error page (404, 405, 500 ...)
+        const text = await response.text();
+        let result;
+        try {
+          result = JSON.parse(text);
+        } catch {
+          box.innerText = "Server error " + response.status +
+            " - check the Flask terminal / docker logs";
+          return;
+        }
+
+        // 3. Show the answer
+        if (result.error) {
+          box.innerText = result.error;
+        } else {
+          box.innerText =
+            "Predicted Price: ₹ " + result.predicted_price.toLocaleString("en-IN");
+        }
+      } catch (err) {
+        // Could not reach the server at all
+        box.innerText = "Could not reach the API. Open the page at http://localhost:5000 " +
+          "(not by double-clicking the file) and make sure app.py / the container is running.";
+        console.error(err);
       }
     }
   </script>

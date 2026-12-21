@@ -1,0 +1,9 @@
+data/
+train.py
+*.ipynb
+metrics.json
+__pycache__/
+.git/
+.github/
+venv/
+.venv/
